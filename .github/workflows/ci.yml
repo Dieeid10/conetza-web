@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   web:
-    name: web (eslint, tsc, vitest)
+    name: web (eslint, tsc, vitest, build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,3 +28,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # Valores de prueba conocidos: el paso siguiente los busca en lo que descarga el navegador.
+      - name: build and check client bundle
+        run: |
+          pnpm build
+          node scripts/check-client-bundle.mjs
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ci-fake-service-role-key-7f3a9c
+          IP_HASH_SECRET: ci-fake-ip-hash-secret-2b8e4d
