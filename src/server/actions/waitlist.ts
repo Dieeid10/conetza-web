@@ -3,10 +3,10 @@
 import { headers } from "next/headers";
 import { PRIVACY_POLICY_VERSION } from "@/lib/policy";
 import { createServiceClient } from "@/lib/supabase/server";
-import type {
-  WaitlistReason,
-  WaitlistState,
-  WaitlistValues,
+import {
+  readWaitlistValues,
+  type WaitlistReason,
+  type WaitlistState,
 } from "@/lib/validation/waitlist";
 import { getClientIp } from "@/server/client-ip";
 import { hashIp } from "@/server/ip-hash";
@@ -22,16 +22,7 @@ export async function submitWaitlist(
   _previous: WaitlistState,
   form: FormData,
 ): Promise<WaitlistState> {
-  const text = (name: string) => {
-    const value = form.get(name);
-    return typeof value === "string" ? value : "";
-  };
-  const values: WaitlistValues = {
-    email: text("email"),
-    role: text("role"),
-    twitch_login: text("twitch_login"),
-    consent: form.get("consent") === "on",
-  };
+  const values = readWaitlistValues(form);
 
   try {
     const { data, error } = await createServiceClient()
@@ -43,7 +34,7 @@ export async function submitWaitlist(
         p_consent: values.consent,
         p_policy_version: PRIVACY_POLICY_VERSION,
         p_ip_hash: hashIp(getClientIp(await headers())),
-        p_honeypot: text("website") !== "",
+        p_honeypot: Boolean(form.get("website")),
       })
       .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
 
