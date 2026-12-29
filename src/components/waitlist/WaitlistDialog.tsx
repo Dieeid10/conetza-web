@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { primaryButton, secondaryButton } from "@/components/button-styles";
 import { Modal } from "@/components/Modal";
+import { track } from "@/lib/analytics/track";
 import {
   readWaitlistValues,
   type WaitlistReason,
@@ -72,7 +73,13 @@ export function WaitlistDialog({
               {discordUrl && " Mientras tanto, sumate a nuestro Discord y buscá tu collab."}
             </p>
             {discordUrl && (
-              <a href={discordUrl} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+              <a
+                href={discordUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track({ name: "click", target: "discord" })}
+                className={primaryButton}
+              >
                 Sumarme al Discord
               </a>
             )}
