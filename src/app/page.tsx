@@ -1,15 +1,18 @@
-import { primaryButton } from "@/components/button-styles";
-import { WaitlistButton } from "@/components/waitlist/WaitlistButton";
+import Image from "next/image";
+import { Hero } from "@/components/landing/Hero";
+import { SiteFooter } from "@/components/landing/SiteFooter";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center">
-      <h1 className="flex items-center gap-3 font-display text-h1">
-        <span aria-hidden="true" className="size-3 rounded-full bg-coral" />
-        conetza
-      </h1>
-      <p className="text-body">Descubrí creadores. Conectá con creadores.</p>
-      <WaitlistButton className={primaryButton}>Anotate en la lista de espera</WaitlistButton>
-    </main>
+    <>
+      <header className="mx-auto flex w-full max-w-7xl items-center gap-2 px-6 py-3 lg:px-10">
+        <Image src="/conetza-mark.svg" alt="" width={40} height={40} loading="eager" />
+        <span className="font-display text-h3 font-bold">conetza</span>
+      </header>
+      <main className="flex-1">
+        <Hero discordUrl={process.env.DISCORD_INVITE_URL || undefined} />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

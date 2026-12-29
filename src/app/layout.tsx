@@ -16,9 +16,30 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const title = "Conetza: descubrí creadores y conectá con creadores";
+const description =
+  "Encontrá creadores que nadie te muestra y, si creás contenido, a tu gente: collabs, amistades y experiencia compartida.";
+
 export const metadata: Metadata = {
-  title: "Conetza",
-  description: "Descubrí creadores. Conectá con creadores.",
+  metadataBase: new URL("https://conetza.ar"),
+  title: { default: title, template: "%s | Conetza" },
+  description,
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: "Conetza",
+    title,
+    description,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Conetza. Descubrí creadores. Conectá con creadores.",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
