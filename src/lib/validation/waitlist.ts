@@ -28,6 +28,20 @@ export type WaitlistState =
   | { status: "rate_limited"; values: WaitlistValues }
   | { status: "error"; values: WaitlistValues };
 
+/** Reads the form as typed. Shared by the browser and the Server Action. */
+export function readWaitlistValues(form: FormData): WaitlistValues {
+  const text = (name: WaitlistField) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  return {
+    email: text("email"),
+    role: text("role"),
+    twitch_login: text("twitch_login"),
+    consent: form.get("consent") === "on",
+  };
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_MAX_LENGTH = 254;
 const TWITCH_LOGIN = /^[A-Za-z0-9_]{4,25}$/;
