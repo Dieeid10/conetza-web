@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { track } from "@/lib/analytics/track";
 import type { WaitlistReason } from "@/lib/validation/waitlist";
 import { WaitlistDialog } from "./WaitlistDialog";
 
@@ -23,10 +24,14 @@ export function WaitlistProvider({
   children: ReactNode;
 }) {
   const [reason, setReason] = useState<WaitlistReason | null>(null);
+  const openWaitlist = useCallback((reason: WaitlistReason) => {
+    track({ name: "click", target: "waitlist", reason });
+    setReason(reason);
+  }, []);
   const close = useCallback(() => setReason(null), []);
 
   return (
-    <WaitlistContext value={setReason}>
+    <WaitlistContext value={openWaitlist}>
       {children}
       {reason && <WaitlistDialog reason={reason} discordUrl={discordUrl} onClose={close} />}
     </WaitlistContext>

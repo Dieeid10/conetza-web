@@ -4,7 +4,11 @@ import { WaitlistButton } from "@/components/waitlist/WaitlistButton";
 import { WaitlistProvider } from "@/components/waitlist/WaitlistProvider";
 import type { WaitlistReason, WaitlistState } from "@/lib/validation/waitlist";
 
-const { submitWaitlist } = vi.hoisted(() => ({ submitWaitlist: vi.fn() }));
+const { submitWaitlist, track } = vi.hoisted(() => ({
+  submitWaitlist: vi.fn(),
+  track: vi.fn(),
+}));
+vi.mock("@/lib/analytics/track", () => ({ track }));
 vi.mock("@/server/actions/waitlist", () => ({ submitWaitlist }));
 
 const DISCORD_URL = "https://discord.gg/test";
@@ -24,6 +28,7 @@ beforeEach(() => submitWaitlist.mockResolvedValue({ status: "ok" }));
 afterEach(() => {
   cleanup();
   submitWaitlist.mockReset();
+  track.mockReset();
 });
 
 function open(reason: WaitlistReason = "lista_espera", discordUrl?: string) {
@@ -229,4 +234,22 @@ test("la política se abre sobre el formulario y al volver no se pierde nada", (
   expect(screen.queryByRole("dialog", { name: "Política de privacidad" })).toBeNull();
   expect(screen.getByRole("dialog", { name: "Anotate en la lista de espera" })).toBeDefined();
   expectTypedValues();
+});
+
+test.each<WaitlistReason>(["lista_espera", "reclamar_canal"])(
+  "registra el clic en el botón con su motivo: %s",
+  (reason) => {
+    open(reason);
+    expect(track).toHaveBeenCalledExactlyOnceWith({ name: "click", target: "waitlist", reason });
+  },
+);
+
+test("registra el clic en el Discord", async () => {
+  open("lista_espera", DISCORD_URL);
+  fill();
+  send();
+  const link = await screen.findByRole("link", { name: "Sumarme al Discord" });
+  track.mockReset();
+  fireEvent.click(link);
+  expect(track).toHaveBeenCalledExactlyOnceWith({ name: "click", target: "discord" });
 });

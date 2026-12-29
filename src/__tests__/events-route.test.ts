@@ -20,6 +20,7 @@ const post = (body: string) =>
 let log: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   vi.stubEnv("IP_HASH_SECRET", "test-secret");
+  vi.stubEnv("TRACK_EVENTS", "true");
   log = vi.spyOn(console, "error").mockImplementation(() => {});
   databaseReturns(null);
 });
@@ -61,4 +62,17 @@ test("si la base falla responde 204 y no deja lo buscado en el log", async () =>
 test("sin configuración también responde 204", async () => {
   vi.stubEnv("IP_HASH_SECRET", "");
   expect((await post('{"name":"visit","page":"/"}')).status).toBe(204);
+});
+
+test.each([
+  { TRACK_EVENTS: "", NODE_ENV: "development", VERCEL_ENV: "", saved: false },
+  { TRACK_EVENTS: "", NODE_ENV: "production", VERCEL_ENV: "preview", saved: false },
+  { TRACK_EVENTS: "", NODE_ENV: "production", VERCEL_ENV: "production", saved: true },
+  { TRACK_EVENTS: "", NODE_ENV: "production", VERCEL_ENV: "", saved: true },
+  { TRACK_EVENTS: "true", NODE_ENV: "development", VERCEL_ENV: "", saved: true },
+  { TRACK_EVENTS: "false", NODE_ENV: "production", VERCEL_ENV: "production", saved: false },
+])("guarda solo en la web publicada o si se activa: %o", async ({ saved, ...env }) => {
+  for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  expect((await post('{"name":"visit","page":"/"}')).status).toBe(204);
+  expect(rpc).toHaveBeenCalledTimes(saved ? 1 : 0);
 });
