@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { primaryButton } from "@/components/button-styles";
 import { WaitlistButton } from "@/components/waitlist/WaitlistButton";
 import { DiscordButton } from "./DiscordButton";
+import { ConnectExamples, WatchExamples } from "./HeroExamples";
 
-/** Proposal F of design.md: two sides of equal weight joined by the central node of the logo. */
+/** Proposal G of design.md: two sides of equal weight joined by the logo, with cards of the app. */
 export function Hero({ discordUrl }: { discordUrl?: string }) {
   return (
     <section>
@@ -13,29 +14,25 @@ export function Hero({ discordUrl }: { discordUrl?: string }) {
         <Side
           title="Hoy tengo ganas de ver…"
           intro="Creadores que nadie te muestra."
-          image="/landing/woodworking.svg"
-          alt="Un cepillo de carpintero sobre una tabla, con virutas alrededor"
-          caption="Cepilla una mesa mientras charla"
           className="bg-surface lg:justify-end"
-        />
+        >
+          <WatchExamples />
+        </Side>
         <Side
           title="Conectá con creadores."
           intro="Collabs, amistades y artistas."
-          image="/landing/connected.svg"
-          alt="Dos creadoras unidas por una línea"
-          caption="¡Se conectaron!"
-          detail="Luna también busca collab"
           className="bg-surface-raised"
         >
+          <ConnectExamples />
           <span
             aria-hidden="true"
-            className="absolute top-0 right-6 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border-4 border-bg bg-teal lg:top-1/2 lg:right-auto lg:left-0 lg:-translate-x-1/2 lg:scale-175"
+            className="absolute top-[0] right-6 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-bg p-2 lg:top-1/2 lg:right-auto lg:left-[0] lg:size-[5rem] lg:-translate-x-1/2 lg:p-4"
           >
-            <span className="size-1/3 rounded-full bg-ink" />
+            <Image src="/conetza-mark.svg" alt="" width={48} height={48} loading="eager" />
           </span>
         </Side>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-6 py-3 lg:py-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-6 py-2 lg:py-6">
         <WaitlistButton className={primaryButton}>Anotate en la lista de espera</WaitlistButton>
         <DiscordButton url={discordUrl} />
       </div>
@@ -46,45 +43,22 @@ export function Hero({ discordUrl }: { discordUrl?: string }) {
 function Side({
   title,
   intro,
-  image,
-  alt,
-  caption,
-  detail,
   className,
   children,
 }: {
   title: string;
   intro: string;
-  image: string;
-  alt: string;
-  caption: string;
-  detail?: string;
   className: string;
-  children?: ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div className={`relative flex ${className}`}>
-      {children}
-      <div className="flex w-full flex-col gap-2 px-6 py-4 lg:max-w-[40rem] lg:gap-4 lg:p-10">
+      <div className="flex w-full min-w-[0] flex-col gap-2 px-6 py-3 lg:max-w-[40rem] lg:gap-4 lg:p-10 lg:px-[4rem]">
         <h2 className="font-display text-h3 lg:text-h1">{title}</h2>
         <p className="hidden text-ink-muted lg:block">{intro}</p>
         {/* Replaced by the link to each demo when it is published (AC-1.2). */}
         <p className="text-small font-semibold text-teal-text">Muy pronto</p>
-        <figure className="flex items-center gap-3 lg:flex-col lg:items-stretch">
-          <Image
-            src={image}
-            alt={alt}
-            width={480}
-            height={270}
-            loading="eager"
-            className="aspect-video w-1/3 rounded-md object-cover lg:aspect-7/3 lg:w-full"
-          />
-          <figcaption className="flex flex-col">
-            <span className="text-label text-ink-muted">Ejemplo</span>
-            <span className="font-display text-small font-semibold lg:text-h3">{caption}</span>
-            {detail && <span className="text-small text-ink-muted">{detail}</span>}
-          </figcaption>
-        </figure>
+        {children}
       </div>
     </div>
   );

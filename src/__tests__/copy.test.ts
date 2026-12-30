@@ -50,7 +50,7 @@ test("detecta las palabras prohibidas solo en el texto visible", () => {
 test("la interfaz no usa palabras prohibidas", () => {
   const files = ["src/app", "src/components"].flatMap((directory) =>
     readdirSync(directory, { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".tsx"))
+      .filter((file) => /\.tsx?$/.test(file))
       .map((file) => join(directory, file)),
   );
   expect(files).toContain(join("src/components/landing", "Hero.tsx"));
