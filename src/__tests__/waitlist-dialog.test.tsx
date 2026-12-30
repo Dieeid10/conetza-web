@@ -167,8 +167,9 @@ test("muestra los errores que devuelve el servidor y conserva lo escrito", async
   open();
   fill();
   send();
-  await waitFor(() => expect(twitch().getAttribute("aria-invalid")).toBe("true"));
-  expect(document.activeElement).toBe(twitch());
+  // The focus moves in an effect, which can run after the error is already on screen.
+  await waitFor(() => expect(document.activeElement).toBe(twitch()));
+  expect(twitch().getAttribute("aria-invalid")).toBe("true");
   expectTypedValues();
 });
 
