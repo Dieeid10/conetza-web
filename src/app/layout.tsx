@@ -3,6 +3,7 @@ import { Inter, Poppins } from "next/font/google";
 import { Suspense } from "react";
 import { PageViewTracker } from "@/components/analytics/PageViewTracker";
 import { WaitlistProvider } from "@/components/waitlist/WaitlistProvider";
+import { siteOpenGraph } from "@/lib/site-metadata";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -24,21 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://conetza.ar"),
   title: { default: title, template: "%s | Conetza" },
   description,
-  openGraph: {
-    type: "website",
-    locale: "es_AR",
-    siteName: "Conetza",
-    title,
-    description,
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Conetza. Descubrí creadores. Conectá con creadores.",
-      },
-    ],
-  },
+  openGraph: { ...siteOpenGraph, title, description },
   twitter: { card: "summary_large_image" },
 };
 
