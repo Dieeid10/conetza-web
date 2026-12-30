@@ -106,7 +106,7 @@ test("las imágenes existen, solo las fotos no son ilustraciones, y cada foto ti
     expect(image.src.endsWith(".svg"), image.src).toBe(image.kind === "illustration");
   }
 
-  render(<SiteFooter />);
+  render(<SiteFooter photoCredits={PHOTO_CREDITS} />);
   expect(PHOTO_CREDITS).toHaveLength(images.filter(({ kind }) => kind === "photo").length);
   for (const photo of PHOTO_CREDITS) {
     expect(screen.getByRole("link", { name: photo.title }).getAttribute("href")).toBe(photo.source);
